@@ -1,0 +1,17 @@
+{
+  "title": "META Open Rack V3 Power shelf CAD Reference",
+  "source": "https://drive.google.com/file/d/1v29mj4MlykyFwuU8bjU54QWVJsUwUB3S/view",
+  "source_listing": "https://ocpstagingweb2.opencompute.org/wiki/Open_Rack/SpecsAndDesigns",
+  "sha256": "e226b4caccd656dbb450c753b0846f1bd98a418f6b835fe6c8e7629e96714229",
+  "files": [
+    "ocp-original/Mechanical/BLANKING PANEL, V3, PSU FILLER.pdf",
+    "ocp-original/Mechanical/POWER MODULE INTERFACE, PMI MODULE, V3.pdf",
+    "ocp-original/Mechanical/POWER MODULE INTERFACE, PMI MODULE, V3.stp",
+    "ocp-original/Mechanical/POWER SHELF, V3, IEC, SINGLE INPUT, 200-277V IN 346-480V IN, 48-50V OUT, 18KW.pdf",
+    "ocp-original/Mechanical/POWER SHELF, V3, IEC, SINGLE INPUT, 200-277V IN 346-480V IN, 48-50V OUT, 18KW.stp",
+    "ocp-original/Mechanical/POWER SHELF, V3, NEMA, DUAL INPUT, 200-277V IN 346-480V IN, 48-50V OUT, 18KW.pdf",
+    "ocp-original/Mechanical/POWER SHELF, V3, NEMA, DUAL INPUT, 200-277V IN 346-480V IN, 48-50V OUT, 18KW.stp",
+    "ocp-original/Mechanical/PSU, V3, 200-277V IN, 48-50V OUT, 3KW.pdf",
+    "ocp-original/Mechanical/PSU, V3, 200-277V IN, 48-50V OUT, 3KW.stp"
+  ]
+}

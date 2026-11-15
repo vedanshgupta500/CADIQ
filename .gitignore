@@ -1,0 +1,25 @@
+.build/
+Threadline.app/
+__pycache__/
+.DS_Store
+fabiq.app/
+.legacy/
+
+recordings/raw/
+recordings/edit/
+
+# Local build products, exports and capture intermediates
+.swiftpm/
+exports/
+*.pyc
+*.zip
+.env
+.env.*
+!.env.example
+recordings/*/
+
+# Keep only finished video artifacts in source control
+recordings/*.mp4
+recordings/*.png
+!recordings/fabiq-demo-60s.mp4
+!recordings/fabiq-demo-60s-poster.png
