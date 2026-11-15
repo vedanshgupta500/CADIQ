@@ -51,6 +51,10 @@ Geometry verification records are written next to the reviewed STEP as `verifica
 
 ## Recorded demo (60 seconds)
 
+[Watch the motion-designed product film](recordings/fabiq-product-film-60s.mp4): a 60-second story with native fabiq UI close-ups, animated BOM matches, actual STEP-derived 3D component shots, an exploded assembly reveal, and an original upbeat 120 BPM soundtrack. [Storyboard and production notes](recordings/fabiq-product-film-notes.md).
+
+The [editable Blender hardware animation](recordings/fabiq-hardware-animation.blend) includes the real component meshes and baked camera, visibility and explosion animation.
+
 [Watch the 60-second demo](recordings/fabiq-demo-60s.mp4) — 1080p, with Fusion and fabiq side by side for the entire 60 seconds, captions and original instrumental music only. No microphone audio, original screen audio, or narration is included. The staged walkthrough shows the enclosure, cover, latch, fasteners, fan choice, exploded Preview and final $295,824 annual savings.
 
 Sequence: family purchasing evidence → cover review → real 12-slot CAD cut and STEP export → $172,800 family saving → fan sea/air and tariff sensitivity → Portfolio. Cover volume changes from 55.9375 to 44.7862 cm³; Undo restores the original volume exactly.
