@@ -12,10 +12,10 @@ struct ContentView: View {
    HStack { Text("fabiq").font(.system(size:27,weight:.bold,design:.rounded));Text("Design intelligence").foregroundStyle(muted);Text("Synthetic pricing").font(.system(size:9)).foregroundStyle(muted);Spacer();Label(m.connected ? "Fusion connected":"Fusion offline",systemImage:"circle.fill").font(.system(size:11)).foregroundStyle(m.connected ? positive:muted) }.padding(16).background(.white)
    Divider()
    VStack(alignment:.leading,spacing:11) {
-    header
+    if m.tab != "Preview" { header }
     documentLink
     metrics
-    if m.stagedFlow { stageBar }
+    if m.stagedFlow && m.tab != "Preview" { stageBar }
     tabs
    }.padding(16)
    Divider()

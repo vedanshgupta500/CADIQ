@@ -95,6 +95,9 @@ def prepare(d):
     adsk.core.Application.get().activeViewport.camera = camera
     __import__("adsk").doEvents()
     capture(d)
+    import preview_mesh
+    __import__('importlib').reload(preview_mesh)
+    preview_mesh.export(d)
 
 
 def capture(d):
@@ -105,6 +108,20 @@ def capture(d):
     if app.activeViewport.saveAsImageFile(str(path), 1200, 540):
         d.rootComponent.attributes.add(GROUP, 'preview', str(path))
         d.rootComponent.attributes.add(GROUP, 'preview_revision', str(__import__('time').time()))
+
+
+def focus_latch(d):
+    """Frame the actual service bore after approval so it can be inspected."""
+    occurrence=next((o for o in d.rootComponent.allOccurrences if o.component.name.startswith('FB_V3_PSU_LATCH_')),None)
+    if not occurrence:return
+    box=occurrence.boundingBox
+    target=adsk.core.Point3D.create((box.minPoint.x+box.maxPoint.x)/2,(box.minPoint.y+box.maxPoint.y)/2,(box.minPoint.z+box.maxPoint.z)/2)
+    viewport=adsk.core.Application.get().activeViewport;camera=viewport.camera
+    camera.cameraType=adsk.core.CameraTypes.OrthographicCameraType
+    camera.target=target;camera.eye=adsk.core.Point3D.create(target.x-15,target.y+6,target.z+5)
+    camera.upVector=adsk.core.Vector3D.create(0,1,0);camera.isFitView=False
+    camera.setExtents(12,8);camera.isSmoothTransition=True;viewport.camera=camera
+    __import__('adsk').doEvents();capture(d)
 
 
 def export_step(d, baseline=False):
@@ -296,6 +313,7 @@ def apply_psu(d, action):
     (ROOT/'psu-inspection.json').write_text(json.dumps(inspect_design(d)))
     (ROOT/'psu-bom.json').write_text(json.dumps({'document_id':d.parentDocument.creationId,'rows':inventory(d),'applied':done,'export_path':output}))
     prepare(d)
+    if action == 'latch':focus_latch(d)
     return {'vent':'Cut a 12-slot ventilation grille across the real PSU cover.',
             'latch':'Cut a 4 mm access hole into the real PSU latch.',
             'source':'Updated both M3x9 fasteners in the PSU BOM.',

@@ -1,37 +1,34 @@
-# fabiq — Bring your knowledge with you
+# fabiq — From approval to Fusion
 
-60-second, 1920 × 1080 product film with an original 120 BPM electronic instrumental. No computer audio, microphone recording, or voiceover.
+The current product film is `fabiq-workflow-60s.mp4`, also retained as `fabiq-product-film-60s.mp4`. Both native windows remain visible throughout the 60-second edit. White/purple framing, pans and zooms, and the original 120 BPM electronic instrumental are retained. Synthesized mouse-click sounds and cursor cues follow the action timeline. No microphone or computer audio is included.
 
-## Storyboard
+## Sequence
 
-| Time | Story |
+| Time | Workflow |
 | --- | --- |
-| 00–08 | New PSU design: full-assembly camera move beside fabiq. |
-| 08–16 | Historical Mexico and Malaysia BOMs connect to the new Texas product. |
-| 16–22 | Pan into the actual shared-cover recommendation and purchasing evidence. |
-| 22–30 | Animated approval treatment; original cover changes to the reviewed 12-slot STEP geometry on the beat. |
-| 30–34 | Real latch close-up and shared-service-part savings. |
-| 34–38 | Real M3×9 fasteners and portfolio contract pricing. |
-| 38–42 | Real fan assembly and the air-freight sourcing choice. |
-| 42–54 | Explode the reviewed assembly and count up the family savings. |
-| 54–60 | Reassemble; close on “Bring your knowledge with you.” |
+| 00–05 | Link to the active Fusion document; add the top cover. |
+| 05–09 | Scroll through purchasing evidence; request AI explanation. |
+| 09–18 | Approve the real 12-slot cover cut; Undo; approve again. |
+| 18–23 | Add and approve the latch; Fusion frames the actual 4 mm bore. |
+| 23–27 | Add the two fasteners; approve their contract part identity. |
+| 27–33 | Add the fan; compare air freight and landed cost; approve sourcing. |
+| 33–41 | Inspect BOM/spend, product-family impact and change history. |
+| 41–48 | Open fabiq's native Preview; explode locally and highlight the cover. |
+| 48–57 | Change to Cyan and Amber, clear the highlight, and collapse. Fusion stays assembled. |
+| 57–60 | Return to the approved design and $295,824 family savings. |
 
-## Assets
+## Capture and editing
 
-- Hardware: 66 solid bodies tessellated from original and reviewed OCP ORv3 PSU STEP exports. Source attribution is retained in the README and `assets/provenance.json`.
-- Camera movement, isolation, explosion and reassembly: Blender renders of actual STEP-derived meshes, rather than recordings of Fusion camera movement.
-- Interface: native fabiq captures, plus animated BOM and approval graphic treatments. This is an edited product narrative, not a continuous screen recording.
-- Economics: the app's synthetic purchasing scenario; not verified supplier quotations or an SAP integration.
-- Soundtrack: original electronic composition and synthesis for this film. 120 BPM, 30 bars, syncopated bass, electric-keyboard stabs, a repeating lead motif, drums and approval accents. No third-party music or system audio.
+`scripts/capture_workflow.py` records matched native app-window images with capture timestamps and document-bound bridge readbacks. This captures only fabiq and Fusion, regardless of other desktop windows. `Model.recordInteraction` writes click timestamps when Recording controls are enabled. Navigation/scroll markers are retained in the local take manifest.
 
-## Rebuild
+`scripts/plan_workflow_film.py` resolves actual actions and successful bridge results into the 60-second timeline. Stable processing waits are condensed while retaining matching native before/after states. `scripts/render_workflow_film.py` composes both captured windows, pans/zooms into the relevant controls, adds synchronized cursor/click cues and mixes the original score. It does not substitute Blender geometry for the native Fusion viewport or native application Preview.
 
-Production intermediates in `recordings/launch-film/` are excluded from Git. Included scripts:
+Raw captures, timelines, WAV and production intermediates are in the ignored `recordings/workflow-take/` folder. Finished video, poster and verification summary are included in Git. The earlier hardware-only Blender animation is a separate reusable asset.
 
-1. `scripts/film_geometry.py`: FreeCAD Python with its `lib` directory on `PYTHONPATH`. Requires original/reviewed STEP exports and linked assembly inspection JSON created by fabiq.
-2. `scripts/film_scene.py`: run in Blender background mode to render component cameras and the exploded sequence.
-3. `scripts/film_score.py`: Python with NumPy and SciPy, producing an original stereo WAV.
-4. `scripts/film_edit.py`: Python with Pillow and NumPy; FFmpeg composites and masters the film. Requires native UI captures in `recordings/v2-take/`.
-5. `scripts/film_blend.py`: run in Blender background mode to bake an editable 30 fps camera and hardware animation into `recordings/fabiq-hardware-animation.blend`.
+## Preview implementation and checks
 
-Pass `-- preview` after Blender's `--python scripts/film_scene.py` argument for geometry stills. `film_edit.py --preview` produces layout stills. Finished MP4 and poster are retained; raw captures, STEP intermediates, rendered frames and WAV are local production assets.
+The bridge's `preview_mesh.py` tessellates the actual linked assembly after geometry changes and publishes an atomic, document-specific mesh snapshot. fabiq's SceneKit view displays those 66 solid bodies. Color changes affect local SceneKit materials only; explosion offsets affect local scene nodes only. The selected core component is highlighted, with other bodies neutral. Changed-part selection was also verified on the service latch.
+
+Live testing covered Violet/Cyan/Amber, Clear highlight, Collapse, leaving/reopening Preview, and switching the selected changed part. The linked Fusion document and mesh remained unchanged during these presentation controls. Actual cover/latch volume reductions and STEP exports were read back after approval; Undo restored the original cover before repeat approval. Swift build and the 17 existing protocol/family/stage tests pass.
+
+The CAD comes from the public OCP ORv3 PSU reference attributed in the repository README and `assets/provenance.json`. Purchasing evidence, volumes and economics are the app's synthetic scenario. The actual imported fastener quantity is two. Fan sourcing approval updates purchasing metadata and retains geometry.

@@ -56,16 +56,57 @@ struct PreviewAnnotation:Decodable,Identifiable { let id:String;let name:String;
 final class Model: ObservableObject {
  @Published var currentStage=1
  @Published var isExploded=false
+ @Published var previewExploded=false
+ @Published var previewHighlight=false
+ @Published var previewPart="vent"
+ @Published var previewColor="Violet"
+ @Published var previewCameraRevision=0
+ @Published var previewMeshes:[PreviewMeshBody]=[]
+ @Published var previewMeshRevision=""
+ @Published var previewMeshMessage="Link the PSU to load its current solid geometry."
+ var meshFileRevision=""
  @Published var annotations:[PreviewAnnotation]=[]
  @Published var stagedFlow = ProcessInfo.processInfo.environment["FABIQ_LEGACY_VIEW"] != "1"
  var available:[Opportunity] { stagedFlow ? opportunities.filter { o in family.stages.filter { $0.id<=currentStage }.flatMap(\.opportunityIds).contains(o.id) }:opportunities }
  var stageTitle:String { family.stages.first { $0.id==currentStage }?.title ?? "Enclosure" }
  func nextStage() { if currentStage<5 { send("stage") } }
- func toggleExplode() { send("explode") }
+ func toggleExplode() {
+  recordInteraction(previewExploded ? "preview.collapse":"preview.explode")
+  previewExploded.toggle()
+  previewHighlight=previewExploded
+  if !applied(previewPart) { previewPart=opportunities.first { applied($0.id) }?.id ?? "" }
+ }
+ func clearPreview() { previewExploded=false;previewHighlight=false;previewColor="Violet" }
+ func recordInteraction(_ label:String) {
+  guard recording else { return }
+  let value:[String:Any]=["time":Date().timeIntervalSince1970,"label":label,"document":documentID,"stage":currentStage,"tab":tab,"selected":selected]
+  guard var data=try? JSONSerialization.data(withJSONObject:value) else { return };data.append(10)
+  let url=bridgeDir.appendingPathComponent("interaction-events.jsonl")
+  if !FileManager.default.fileExists(atPath:url.path) { FileManager.default.createFile(atPath:url.path,contents:nil) }
+  if let handle=try? FileHandle(forWritingTo:url) { defer { try? handle.close() };_ = try? handle.seekToEnd();try? handle.write(contentsOf:data) }
+ }
+ func loadPreviewMesh() {
+  let ident=documentID
+  let path=bridgeDir.appendingPathComponent("mesh-"+ident+".json")
+  guard let values=try? path.resourceValues(forKeys:[.contentModificationDateKey]),let modified=values.contentModificationDate else { return }
+  let revision=ident+String(modified.timeIntervalSince1970)
+  guard revision != meshFileRevision else { return }
+  meshFileRevision=revision
+  DispatchQueue.global(qos:.userInitiated).async {
+   do {
+    let mesh=try JSONDecoder().decode(PreviewMeshSnapshot.self,from:Data(contentsOf:path))
+    guard mesh.version==1 && mesh.document_id==ident else { return }
+    DispatchQueue.main.async {
+     guard self.documentID==ident else { return }
+     self.previewMeshes=mesh.bodies;self.previewMeshRevision=mesh.revision;self.previewMeshMessage="\(mesh.bodies.count) solids · current linked design · drag to orbit, scroll to zoom"
+    }
+   } catch { DispatchQueue.main.async { self.previewMeshMessage="Preview geometry could not be loaded. Relink the Fusion design to refresh it." } }
+  }
+ }
  func setStagedFlow(_ on:Bool) { stagedFlow=on;send("staged_mode") }
 
  @Published var selected = "vent"
- @Published var tab = "Opportunities"
+ @Published var tab = "Opportunities" { didSet { if oldValue == "Preview" && tab != "Preview" { clearPreview() } } }
  @Published var why = false
  @Published var showFamily = false
  @Published var recording = false
@@ -75,7 +116,7 @@ final class Model: ObservableObject {
  @Published var connected = false
  @Published var message = "Review the shared-part opportunities and approve an engineering change."
  @Published var documents: [FusionDocument] = []
- @Published var documentID = ""
+ @Published var documentID = "" { didSet { if oldValue != documentID { clearPreview();previewMeshes=[];meshFileRevision="" } } }
  @Published var linkedID = ""
  @Published var activeID = ""
  @Published var followActive = false
@@ -152,6 +193,7 @@ final class Model: ObservableObject {
   } else { connected=false }
   if let data = try? Data(contentsOf:bridgeDir.appendingPathComponent("psu-bom.json")), let snapshot = try? JSONDecoder().decode(BOMSnapshot.self,from:data), snapshot.document_id == documentID { bomRows=snapshot.rows }
   else { bomRows=[] }
+  loadPreviewMesh()
   guard let (id,action,targetID) = pending else { return }
   if let data = try? Data(contentsOf:bridgeDir.appendingPathComponent("result-\(id).json")), let result = try? JSONSerialization.jsonObject(with:data) as? [String:Any] {
    pending=nil; busy=false
@@ -166,6 +208,7 @@ final class Model: ObservableObject {
  func send(_ action: String) {
   guard !busy else { return }
   if ["vent","latch","source","fan","reset","undo","export","focus","stage","explode","staged_mode"].contains(action) && !canApply { message="Link a supported PSU document before applying a change."; return }
+  recordInteraction(action)
   let id=UUID().uuidString
   do {
    let data=try JSONSerialization.data(withJSONObject:["id":id,"action":action,"document_id":documentID,"stage":min(5,currentStage+1),"explode":!isExploded,"staged_mode":stagedFlow,"fan_plan":["air":fan.air,"tariff":fan.tariff,"landed":fan.landed,"saving":fan.saving]])
@@ -193,7 +236,7 @@ final class Model: ObservableObject {
   }
  }
  func approve() { send(selected) }
- func reset() { send("reset") }
+ func reset() { clearPreview();send("reset") }
  func undo() {
   if let last = currentDocument?.applied.last { selected=last }
   send("undo")

@@ -1,0 +1,74 @@
+{
+  "preview_live_test": {
+    "passed": true,
+    "checks": [
+      "66 live Fusion solids loaded",
+      "Violet, Cyan and Amber affect only the selected cover",
+      "Clear highlight restores neutral material",
+      "Collapse restores assembled local positions",
+      "Leaving and reopening Preview clears explosion and highlight",
+      "Preview actions send no Fusion command",
+      "Linked Fusion state and solid mesh SHA-256 unchanged"
+    ],
+    "document_id": "32e4a79e-a2e7-44e6-b2cf-e051fc5f99fe",
+    "mesh_sha256": "c1f0b025412f5f915efd699444a2be01d4e5d3f46682ee0c330c29a7c0b352ef"
+  },
+  "captured_preview_controls": [
+    "preview.explode",
+    "preview.color.Cyan",
+    "preview.color.Amber",
+    "preview.clear",
+    "preview.collapse"
+  ],
+  "fusion_document_unchanged_during_preview": true,
+  "fusion_command_unchanged_during_preview": true,
+  "fusion_viewport_pixels_unchanged_during_preview": true,
+  "fusion_viewport_sha256": "6e04721b153c509d4e43b51d77f18dd08535d00252cb971b144a3fdeb91ff4b3",
+  "matched_capture_pairs": 913,
+  "workflow_duration_seconds": 60,
+  "click_sounds": 23,
+  "swift_build": "passed",
+  "existing_tests_passed": 17,
+  "changed_part_selector": "verified on cover and service latch",
+  "rendered_preview_color_checks": {
+    "cyan": {
+      "saturated_cyan_pixels": 11709,
+      "saturated_amber_pixels": 0
+    },
+    "amber": {
+      "saturated_cyan_pixels": 0,
+      "saturated_amber_pixels": 11079
+    },
+    "cleared": {
+      "saturated_cyan_pixels": 0,
+      "saturated_amber_pixels": 0
+    },
+    "collapsed": {
+      "saturated_cyan_pixels": 0,
+      "saturated_amber_pixels": 0
+    }
+  },
+  "media": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080,
+        "r_frame_rate": "30/1",
+        "duration": "60.000000",
+        "nb_frames": "1800"
+      },
+      {
+        "codec_name": "aac",
+        "r_frame_rate": "0/0",
+        "duration": "60.000000",
+        "nb_frames": "2814"
+      }
+    ],
+    "format": {
+      "duration": "60.000000"
+    }
+  },
+  "video_sha256": "62a585d6135fc5c7085a69627070b447066a56e339433a1feb14bc5e8e1aaf82"
+}

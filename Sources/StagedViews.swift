@@ -33,16 +33,22 @@ extension ContentView {
  }
  var explodedPreview:some View {
   VStack(alignment:.leading,spacing:16) {
-   HStack { VStack(alignment:.leading,spacing:5) { Text("Engineering Preview").font(.system(size:22,weight:.semibold));Text(m.isExploded ? "Approved parts highlighted · original assembly positions preserved":"Review the complete PSU and its approved shared parts.").font(.system(size:11)).foregroundStyle(muted) };Spacer();Button(m.isExploded ? "Collapse":"Explode",action:m.toggleExplode).buttonStyle(.borderedProminent).tint(purple).disabled(m.busy || !m.canApply || m.currentStage<5) }
-   if let image=m.previewImage {
-    GeometryReader { g in
-     Image(nsImage:image).resizable().aspectRatio(contentMode:.fit).frame(width:g.size.width,height:g.size.height).background(Color(red:0.16,green:0.19,blue:0.24))
-     if m.isExploded { ForEach(m.annotations) { a in
-      VStack(spacing:2) { Text(a.name).fontWeight(.semibold);Text(a.saving) }.font(.system(size:9)).foregroundStyle(purple).padding(6).background(.white.opacity(0.96)).clipShape(RoundedRectangle(cornerRadius:5)).position(x:g.size.width*a.x,y:g.size.height*a.y)
-     } }
-    }.frame(height:340).clipShape(RoundedRectangle(cornerRadius:10))
+   HStack { VStack(alignment:.leading,spacing:5) { Text("Engineering Preview").font(.system(size:22,weight:.semibold));Text("Explore your design in fabiq. Fusion stays in its engineering view.").font(.system(size:11)).foregroundStyle(muted) };Spacer();Button("Reset view") { m.previewCameraRevision += 1 }.font(.system(size:10));Button(m.previewExploded ? "Collapse":"Explode",action:m.toggleExplode).buttonStyle(.borderedProminent).tint(purple).disabled(m.previewMeshes.isEmpty) }
+   if m.previewExploded {
+    HStack(spacing:10) {
+     Picker("Changed part",selection:$m.previewPart) { if opportunities.filter({m.applied($0.id)}).isEmpty { Text("No approved changes").tag("") };ForEach(opportunities.filter { m.applied($0.id) }) { o in Text(o.partInfo.name).tag(o.id) } }.frame(maxWidth:270)
+     Toggle("Highlight",isOn:$m.previewHighlight).toggleStyle(.switch).controlSize(.mini)
+     ForEach(["Violet","Cyan","Amber"],id:\.self) { name in Button(name) { m.recordInteraction("preview.color."+name);m.previewColor=name;m.previewHighlight=true }.buttonStyle(.bordered).tint(m.previewColor == name ? purple:muted).accessibilityLabel("Highlight in \(name)") }
+     Button("Clear highlight") { m.recordInteraction("preview.clear");m.previewHighlight=false }.font(.system(size:10))
+    }.font(.system(size:10))
    }
-   HStack(spacing:12) { ForEach(opportunities.filter { m.applied($0.id) }) { o in VStack(alignment:.leading,spacing:4) { Label(o.partInfo.name,systemImage:"checkmark.circle.fill");Text(money(m.saving(o)*12000,0)+" / yr").fontWeight(.semibold) }.font(.system(size:10)).foregroundStyle(purple) } }
+   if m.previewMeshes.isEmpty { ContentUnavailableView("Geometry preview",systemImage:"cube.transparent",description:Text(m.previewMeshMessage)).frame(height:300) }
+   else { AssemblyPreview(bodies:m.previewMeshes,revision:m.previewMeshRevision,stage:m.currentStage,exploded:m.previewExploded,highlighted:m.previewHighlight ? m.previewPart:"",color:m.previewColor,cameraRevision:m.previewCameraRevision).frame(height:350).clipShape(RoundedRectangle(cornerRadius:10)) }
+   Text(m.previewMeshMessage).font(.system(size:10)).foregroundStyle(muted)
+   if m.previewExploded && m.previewHighlight,let o=opportunities.first(where:{$0.id==m.previewPart}),m.applied(o.id) {
+    HStack { Label(o.partInfo.name,systemImage:"checkmark.circle.fill");Spacer();Text(money(m.saving(o)*12000,0)+" / yr") }.font(.system(size:12,weight:.semibold)).foregroundStyle(purple)
+   }
+   Text("Highlight colors are temporary in this view. Collapse or leave Preview to clear them.").font(.system(size:10)).foregroundStyle(muted)
    Text("Synthetic USD · 12,000 annual family builds · real Fusion geometry").font(.system(size:10)).foregroundStyle(muted)
   }.padding(18).card()
  }

@@ -14,7 +14,9 @@ The default workflow builds the real 3 kW PSU in five stages: enclosure, top cov
 
 Each recommendation names the earlier 5.5 kW PSU (Mexico, 6,000/year) and BBU (Malaysia, 4,000/year) BOM matches. The new 3 kW PSU is assigned to Texas (2,000/year). Prices and savings remain synthetic and are labeled in the interface. The real STEP contains two mapped M3×9 fasteners; the staged build does not fabricate six screws. Fan options retain the arithmetic-consistent landed costs of $22.472 sea and $27.348 air at 25% tariff, for total annual opportunities of $354,336 and $295,824 respectively.
 
-**Preview → Explode** draws a non-destructive exploded representation in Fusion from copies of the current edited BRep bodies and highlights approved parts in purple. The underlying assembly stays in place. **Collapse** removes that presentation and verifies every original occurrence transform and body bound exactly. Edits and STEP exports always use the assembled positions, including when invoked from Preview. **Reset changes** removes approved edits and sourcing attributes, clears tints and exploded transforms, and returns to Stage 1. Stage and preview state are attached to the linked Fusion document; save the native design to retain them across Fusion sessions.
+**Preview → Explode** opens an interactive SceneKit assembly inside fabiq using read-only tessellations of the linked Fusion solids. Choose an approved component and a Violet, Cyan or Amber highlight; only that core component changes color. **Clear highlight**, **Collapse**, or leaving Preview restores the neutral presentation. These temporary controls send no Fusion command and never change CAD materials, geometry, or assembly positions. Drag to orbit, scroll to zoom, or use **Reset view**. Use **Use active** after installing the updated bridge to load the linked geometry initially. Stage and approval state remain attached to the Fusion document; the local Preview presentation is temporary.
+
+**Reset changes** removes approved cuts and sourcing attributes and returns to Stage 1. Latch approval also frames the actual service bore in Fusion for inspection.
 
 For the earlier one-shot view, use **CAD workspace → Legacy one-shot review**, or launch with `FABIQ_LEGACY_VIEW=1`.
 
@@ -51,9 +53,9 @@ Geometry verification records are written next to the reviewed STEP as `verifica
 
 ## Recorded demo (60 seconds)
 
-[Watch the motion-designed product film](recordings/fabiq-product-film-60s.mp4): a 60-second story with native fabiq UI close-ups, animated BOM matches, actual STEP-derived 3D component shots, an exploded assembly reveal, and an original upbeat 120 BPM soundtrack. [Storyboard and production notes](recordings/fabiq-product-film-notes.md).
+[Watch the current 60-second workflow film](recordings/fabiq-workflow-60s.mp4): fabiq and Autodesk Fusion stay side by side throughout. Actual user actions show linking, BOM evidence, AI explanation, cover approval, Undo and repeat approval, latch inspection, contract pricing, fan freight choices, BOM/spend, Portfolio, Activity, and the app-only exploded Preview with temporary highlight colors. Cursor cues and mouse-click sounds are synchronized to the interaction timeline. The upbeat 120 BPM music and white/purple design language are retained. [Production and verification notes](recordings/fabiq-product-film-notes.md). `fabiq-product-film-60s.mp4` is an identical canonical copy.
 
-The [editable Blender hardware animation](recordings/fabiq-hardware-animation.blend) includes the real component meshes and baked camera, visibility and explosion animation.
+The earlier [editable Blender hardware animation](recordings/fabiq-hardware-animation.blend) remains available as a separate hardware asset. The current workflow film uses the native fabiq and Fusion windows.
 
 [Watch the 60-second demo](recordings/fabiq-demo-60s.mp4) — 1080p, with Fusion and fabiq side by side for the entire 60 seconds, captions and original instrumental music only. No microphone audio, original screen audio, or narration is included. The staged walkthrough shows the enclosure, cover, latch, fasteners, fan choice, exploded Preview and final $295,824 annual savings.
 
