@@ -9,19 +9,23 @@ struct ContentView: View {
  @ObservedObject var m:Model
  var body:some View {
   VStack(spacing:0) {
-   HStack { Text("fabiq").font(.system(size:27,weight:.bold,design:.rounded));Text("Design intelligence").foregroundStyle(muted);Spacer();Label(m.connected ? "Fusion connected":"Fusion offline",systemImage:"circle.fill").font(.system(size:11)).foregroundStyle(m.connected ? positive:muted) }.padding(22).background(.white)
+   HStack { Text("fabiq").font(.system(size:27,weight:.bold,design:.rounded));Text("Design intelligence").foregroundStyle(muted);Text("Synthetic pricing").font(.system(size:9)).foregroundStyle(muted);Spacer();Label(m.connected ? "Fusion connected":"Fusion offline",systemImage:"circle.fill").font(.system(size:11)).foregroundStyle(m.connected ? positive:muted) }.padding(16).background(.white)
+   Divider()
+   VStack(alignment:.leading,spacing:11) {
+    header
+    documentLink
+    metrics
+    if m.stagedFlow { stageBar }
+    tabs
+   }.padding(16)
    Divider()
    ScrollViewReader { proxy in
     ScrollView {
      VStack(alignment:.leading,spacing:18) {
-      header
-      documentLink
-      metrics
-      tabs
       if m.tab == "Opportunities" {
        assembly
-       HStack(alignment:.top,spacing:16) { cards;detail }.id("review")
-      } else if m.tab == "Portfolio" { portfolio.id("review") }
+       if m.available.isEmpty { enclosureReady.id("review") } else { HStack(alignment:.top,spacing:16) { cards;detail }.id("review") }
+      } else if m.tab == "Preview" { explodedPreview.id("review") } else if m.tab == "Portfolio" { portfolio.id("review") }
       else if m.tab == "BOM & spend" { bom.id("review") }
       else { VStack(alignment:.leading,spacing:12) { Text("Change history").font(.title2);ForEach(Array(m.activity.enumerated()),id:\.offset) { _,a in Text(a) } }.padding(20).card() }
       Label(m.message,systemImage:m.busy ? "clock":"checkmark.circle").font(.system(size:11)).foregroundStyle(muted).textSelection(.enabled)
@@ -29,14 +33,14 @@ struct ContentView: View {
     }.onChange(of:m.selected) { _,_ in withAnimation(.easeInOut(duration:0.3)) { proxy.scrollTo("review",anchor:.top) } }
      .onChange(of:m.tab) { _,_ in withAnimation(.easeInOut(duration:0.3)) { proxy.scrollTo("review",anchor:.top) } }
    }
-  }.frame(minWidth:900,minHeight:760).background(base).foregroundStyle(ink).preferredColorScheme(.light).tint(ink)
+  }.frame(minWidth:780,minHeight:760).background(base).foregroundStyle(ink).preferredColorScheme(.light).tint(ink)
    .sheet(isPresented:$m.why) { whySheet.frame(width:820,height:740) }
    .sheet(isPresented:$m.showFamily) { familySheet.frame(width:780,height:480) }
 
  }
  var header:some View {
   HStack {
-   VStack(alignment:.leading,spacing:6) { Text("OPEN RACK V3 · POWER SYSTEMS").font(.system(size:10,weight:.semibold)).foregroundStyle(muted);Text("Power systems, connected.").font(.system(size:29,weight:.semibold));Text("3 kW PSU  /  5.5 kW PSU  /  Battery backup unit").font(.system(size:12)).foregroundStyle(muted) }
+   VStack(alignment:.leading,spacing:6) { Text("OPEN RACK V3 · POWER SYSTEMS").font(.system(size:10,weight:.semibold)).foregroundStyle(muted);Text("3 kW power supply").font(.system(size:29,weight:.semibold));Text("Open Rack V3  /  New design  /  Past BOM intelligence").font(.system(size:12)).foregroundStyle(muted) }
    Spacer()
    VStack(alignment:.trailing,spacing:8) {
     Button("Undo last approval",action:m.undo).disabled(m.busy || !m.canApply || m.currentDocument?.applied.isEmpty != false)
@@ -57,8 +61,8 @@ struct ContentView: View {
  }
  var metrics:some View {
   HStack(spacing:12) {
-   metric("TRUE COST PER ASSEMBLY",money(168.56-m.savings),"3 kW · build \(money(160.76-m.savings)) + spares $4.20 + warranty $3.60")
-   metric("FAMILY ANNUAL OPPORTUNITY",money(m.annualOpportunity,0),"12,000 assemblies · all four levers")
+   metric("COST PER ASSEMBLY",money(160.76-m.savings),"Mechanical build · synthetic USD")
+   metric("FAMILY ANNUAL OPPORTUNITY",money(m.annualOpportunity,0),"12,000 builds / year · synthetic USD")
    VStack(alignment:.leading,spacing:9) {
     Text("APPROVED SAVINGS / YEAR").font(.system(size:9,weight:.semibold)).foregroundStyle(muted)
     AnimatedMoney(amount:m.annualSavings).font(.system(size:28,weight:.semibold,design:.rounded)).foregroundStyle(purple).animation(.easeOut(duration:1),value:m.annualSavings)
@@ -70,16 +74,16 @@ struct ContentView: View {
   VStack(alignment:.leading,spacing:9) { Text(title).font(.system(size:9,weight:.semibold)).foregroundStyle(muted);Text(value).font(.system(size:28,weight:.semibold,design:.rounded));Text(sub).font(.system(size:10)).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true) }.frame(maxWidth:.infinity,alignment:.leading).padding(16).card()
  }
  var tabs:some View {
-  HStack(spacing:10) { ForEach(["Opportunities","Portfolio","BOM & spend","Activity"],id:\.self) { t in Button(t) { withAnimation(.easeInOut(duration:0.25)) { m.tab=t } }.buttonStyle(.plain).font(.system(size:12,weight:m.tab == t ? .bold:.regular)).padding(10).background(m.tab == t ? .white:.clear).clipShape(RoundedRectangle(cornerRadius:7)) };Spacer();Menu("CAD workspace") { Button("Open original PSU STEP") { m.send("import_psu") };Button("Export reviewed STEP") { m.send("export") };Toggle("Recording controls",isOn:$m.recording);if m.recording { Button("Reset demo",action:m.reset).keyboardShortcut("0",modifiers:[.command,.shift]) } }.fixedSize().disabled(m.busy) }
+  HStack(spacing:10) { ForEach(["Opportunities","Preview","Portfolio","BOM & spend","Activity"],id:\.self) { t in Button(t) { withAnimation(.easeInOut(duration:0.25)) { m.tab=t } }.buttonStyle(.plain).font(.system(size:12,weight:m.tab == t ? .bold:.regular)).padding(10).background(m.tab == t ? .white:.clear).clipShape(RoundedRectangle(cornerRadius:7)) };Spacer();Menu("CAD workspace") { Button("Open original PSU STEP") { m.send("import_psu") };Button("Export reviewed STEP") { m.send("export") };Toggle("Legacy one-shot review",isOn:Binding(get:{ !m.stagedFlow },set:{ m.setStagedFlow(!$0) }));Toggle("Recording controls",isOn:$m.recording);if m.recording { Button("Reset demo",action:m.reset).keyboardShortcut("0",modifiers:[.command,.shift]) } }.fixedSize().disabled(m.busy) }
  }
  var assembly:some View {
   VStack(spacing:0) {
    HStack { Label("LIVE ENGINEERING SNAPSHOT",systemImage:"cube.transparent").font(.system(size:10,weight:.semibold));Spacer();Button("Show in Fusion") { m.send("focus") }.disabled(m.busy || !m.canApply);if !m.exportPath.isEmpty { Button("Reveal STEP",action:m.revealExport) } }.font(.system(size:10)).padding(12)
-   if let image=m.previewImage { Image(nsImage:image).resizable().aspectRatio(contentMode:.fit).frame(maxWidth:.infinity).frame(height:180).background(Color(red:0.16,green:0.19,blue:0.24)) }
+   if let image=m.previewImage { Image(nsImage:image).resizable().aspectRatio(contentMode:.fit).frame(maxWidth:.infinity).frame(height:m.stagedFlow ? 130:180).background(Color(red:0.16,green:0.19,blue:0.24)) }
   }.card()
  }
  var cards:some View {
-  VStack(spacing:10) { ForEach(opportunities) { o in
+  VStack(spacing:10) { ForEach(m.available) { o in
    Button { m.selected=o.id } label: {
     VStack(alignment:.leading,spacing:8) {
      HStack { Text(o.category).font(.system(size:8,weight:.bold));Spacer();if m.applied(o.id) { Image(systemName:"checkmark.circle.fill").foregroundStyle(positive) } }
@@ -90,32 +94,41 @@ struct ContentView: View {
      evidence(o,compact:true)
     }.padding(13).frame(maxWidth:.infinity,alignment:.leading).background(m.selected == o.id ? Color(red:0.94,green:0.95,blue:0.98):.white).clipShape(RoundedRectangle(cornerRadius:12)).overlay(RoundedRectangle(cornerRadius:12).stroke(m.selected == o.id ? ink:line,lineWidth:1))
    }.buttonStyle(.plain)
-  } }.frame(width:265)
+  } }.frame(width:220)
  }
  func evidence(_ o:Opportunity,compact:Bool=false)->some View {
   VStack(alignment:.leading,spacing:5) {
    Text("\(family.units(o.id).formatted()) bought · \(o.partInfo.approved.count) approved suppliers").fontWeight(.medium)
    Text("Plant prices \(family.priceRange(o.id))")
    Text("Where used: 3 kW PSU · 5.5 kW PSU · BBU")
-   HStack { Text("\(o.partInfo.confidence)% match").fontWeight(.semibold).padding(.horizontal,6).padding(.vertical,3).background(positive.opacity(0.08)).clipShape(Capsule());if !compact { Text("Last 12 months · Chicago / Austin / Brno") } }.foregroundStyle(positive)
+   HStack { Text("\(o.partInfo.confidence)% match").fontWeight(.semibold).padding(.horizontal,6).padding(.vertical,3).background(positive.opacity(0.08)).clipShape(Capsule());if !compact { Text("Last 12 months · Texas / Mexico / Malaysia") } }.foregroundStyle(positive)
   }.font(.system(size:compact ? 9:11)).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
  }
  var detail:some View {
   VStack(alignment:.leading,spacing:14) {
+   pastBOM(m.current)
    Text("RECOMMENDED CHANGE").font(.system(size:9,weight:.semibold)).foregroundStyle(muted)
    Text(m.current.title).font(.system(size:22,weight:.semibold))
    Text(m.current.subtitle).font(.system(size:12)).foregroundStyle(positive)
    Text(m.current.partInfo.name).font(.system(size:13,weight:.medium));Text(m.current.partInfo.number).font(.system(size:10,design:.monospaced)).foregroundStyle(muted)
-   evidence(m.current)
    Text(m.current.reason).font(.system(size:12)).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
+   if m.selected == "fan" {
+    HStack { Picker("Freight",selection:$m.fan.air) { Text("Sea freight").tag(false);Text("Air freight").tag(true) }.pickerStyle(.segmented).frame(maxWidth:300).disabled(m.applied("fan"));Text(m.fan.days<=35 ? "Meets 6 Dec build":"Misses 6 Dec build").font(.system(size:10,weight:.semibold)).foregroundStyle(m.fan.days<=35 ? positive:.orange) }
+   }
    comparison
    Text("Also saves on 5.5 kW PSU and BBU · \(money(m.saving(m.current)*Double(family.volume),0)) family-wide per year").font(.system(size:11,weight:.semibold)).foregroundStyle(positive)
    if m.selected == "latch" { Text("$9.00 = $17.00 custom latch − $8.00 standard latch; one latch per assembly. No additional service savings are assumed.").font(.system(size:11)).foregroundStyle(muted) }
-   Button("Why this part?") { m.why=true }.font(.system(size:12,weight:.semibold))
+   DisclosureGroup("Why this part?") {
+    evidence(m.current)
+    Text(m.current.source).font(.system(size:11))
+    if m.selected == "fan" { fanTradeoff }
+    Button(m.thinking ? "Analyzing…":"Analyze with AI",action:m.analyze).font(.system(size:10)).disabled(m.thinking)
+    if let note=m.aiNotes[m.selected] { Text(note).font(.system(size:11)).foregroundStyle(muted) }
+   }.font(.system(size:12,weight:.semibold))
    if m.selected == "fan" { Text(m.fan.recommendation).font(.system(size:11)).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true) }
    Text(m.current.caution).font(.system(size:10)).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true).padding(10).background(base).clipShape(RoundedRectangle(cornerRadius:8))
-   HStack { Button("Inspect in Fusion") { m.send("focus") }.disabled(!m.canApply || m.busy);Spacer();Button(m.applied(m.selected) ? "Approved": m.selected == "fan" ? "Approve sourcing plan":"Approve & edit CAD",action:m.approve).buttonStyle(.borderedProminent).disabled(!m.canApply || m.busy || m.applied(m.selected)) }.font(.system(size:11))
-  }.padding(20).frame(maxWidth:.infinity,alignment:.leading).card()
+   HStack { Button("Inspect in Fusion") { m.send("focus") }.disabled(!m.canApply || m.busy);Spacer();Button(m.applied(m.selected) ? "Approved": m.selected == "fan" ? "Approve sourcing plan":"Approve & edit CAD",action:m.approve).buttonStyle(.borderedProminent).tint(purple).disabled(!m.canApply || m.busy || m.applied(m.selected)) ;Button { m.selected=m.available.first?.id ?? "vent";m.message="Opportunity kept for later review." } label: { Image(systemName:"xmark") }.buttonStyle(.plain) }.font(.system(size:11))
+  }.padding(16).frame(maxWidth:.infinity,alignment:.leading).card()
  }
  var comparison:some View {
   let o=m.current;let p=o.partInfo;let fan=o.id == "fan"
@@ -199,7 +212,7 @@ struct ContentView: View {
  }
  var timeline:some View {
   VStack(spacing:9) {
-   Text("Next build · day 35").font(.system(size:10,weight:.semibold)).frame(maxWidth:.infinity,alignment:.center)
+   Text("Next build · 6 Dec · day 35").font(.system(size:10,weight:.semibold)).frame(maxWidth:.infinity,alignment:.center)
    ForEach([("Domestic",14),("Overseas · sea",56),("Overseas · air",21)],id:\.0) { item in
     HStack { Text(item.0).font(.system(size:10)).frame(width:105,alignment:.leading);GeometryReader { g in ZStack(alignment:.leading) { Capsule().fill(base);Capsule().fill(item.1>35 ? Color.orange:positive).frame(width:g.size.width*Double(item.1)/65);Rectangle().fill(ink).frame(width:2,height:28).offset(x:g.size.width*35/65) } };Text("\(item.1)d").font(.system(size:11)).frame(width:30) }.frame(height:20)
    }
@@ -219,7 +232,7 @@ struct ContentView: View {
 }
 @main struct FabiqApp: App {
  @StateObject var model=Model()
- var body:some Scene { WindowGroup("fabiq") { ContentView(m:model) }.windowStyle(.hiddenTitleBar).defaultSize(width:1100,height:950)
+ var body:some Scene { WindowGroup("fabiq") { ContentView(m:model) }.windowStyle(.hiddenTitleBar).defaultSize(width:820,height:920)
   .commands { CommandMenu("Recording") {
    Toggle("Recording controls",isOn:$model.recording)
    if model.recording { Button("Reset demo",action:model.reset).keyboardShortcut("0",modifiers:[.command,.shift]) }

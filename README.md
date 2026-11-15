@@ -8,6 +8,16 @@ Clone this repository, then double-click `build.command` to build and open `fabi
 
 Run `install-bridge.command` to install the local Python bridge. In Fusion, press **Shift+S**, search for **ThreadlineBridge**, and enable its Run switch. After changing bridge source, turn it off and on. The internal name and `~/Library/Application Support/Threadline` IPC directory are retained for installation compatibility.
 
+## Staged PSU build
+
+The default workflow builds the real 3 kW PSU in five stages: enclosure, top cover, latch, fasteners, and fan. **Next stage** reveals the corresponding Fusion components and unlocks that stage's recommendation. Previously approved suggestions remain visible. The cost card starts at the $160.76 mechanical build baseline; the three manufacturing approvals total $288,000 annually across 12,000 family builds.
+
+Each recommendation names the earlier 5.5 kW PSU (Mexico, 6,000/year) and BBU (Malaysia, 4,000/year) BOM matches. The new 3 kW PSU is assigned to Texas (2,000/year). Prices and savings remain synthetic and are labeled in the interface. The real STEP contains two mapped M3×9 fasteners; the staged build does not fabricate six screws. Fan options retain the arithmetic-consistent landed costs of $22.472 sea and $27.348 air at 25% tariff, for total annual opportunities of $354,336 and $295,824 respectively.
+
+**Preview → Explode** draws a non-destructive exploded representation in Fusion from copies of the current edited BRep bodies and highlights approved parts in purple. The underlying assembly stays in place. **Collapse** removes that presentation and verifies every original occurrence transform and body bound exactly. Edits and STEP exports always use the assembled positions, including when invoked from Preview. **Reset changes** removes approved edits and sourcing attributes, clears tints and exploded transforms, and returns to Stage 1. Stage and preview state are attached to the linked Fusion document; save the native design to retain them across Fusion sessions.
+
+For the earlier one-shot view, use **CAD workspace → Legacy one-shot review**, or launch with `FABIQ_LEGACY_VIEW=1`.
+
 ## Link to a Fusion document
 
 The **Fusion document** selector lists open Fusion designs. The actual linked document name and green linked state are shown in the workspace. Select the OCP PSU and press **Link**. **Use active** links the current supported design; **Follow active** follows switches without automatically approving changes.
@@ -41,11 +51,11 @@ Geometry verification records are written next to the reviewed STEP as `verifica
 
 ## Recorded demo (60 seconds)
 
-[Watch the 60-second demo](recordings/fabiq-demo-60s.mp4) — 1080p, with side-by-side Fusion and fabiq window captures, captions and original instrumental music only. No microphone audio, original screen audio, or narration is included. The video edits condense export waits and show approvals, Undo, sourcing scenarios and portfolio savings.
+[Watch the 60-second demo](recordings/fabiq-demo-60s.mp4) — 1080p, with Fusion and fabiq side by side for the entire 60 seconds, captions and original instrumental music only. No microphone audio, original screen audio, or narration is included. The staged walkthrough shows the enclosure, cover, latch, fasteners, fan choice, exploded Preview and final $295,824 annual savings.
 
 Sequence: family purchasing evidence → cover review → real 12-slot CAD cut and STEP export → $172,800 family saving → fan sea/air and tariff sensitivity → Portfolio. Cover volume changes from 55.9375 to 44.7862 cm³; Undo restores the original volume exactly.
 
-The original recording helpers remain in `scripts/render_demo.py` and `scripts/score_demo.py`. Raw takes, capture intermediates, local STEP exports and app binaries are excluded from Git; the finished 60-second video is included.
+The current film is assembled by `scripts/render_staged_demo.py` from matched native app-window captures. The original recording helpers remain in `scripts/render_demo.py` and `scripts/score_demo.py`. Raw takes, capture intermediates, local STEP exports and app binaries are excluded from Git; the finished 60-second video is included.
 
 ## Data and engineering scope
 
@@ -87,7 +97,7 @@ Runtime validation uses the installed Fusion: link the original PSU, apply cover
 
 ## Product family and recording
 
-`data/product-family.json` is a deterministic synthetic scenario, generated with `python3 scripts/generate_family.py`. It contains 3 products (annual volumes 2,000 / 6,000 / 4,000), 432 purchase lines across Chicago, Austin and Brno, four supplier records, shared-part BOMs and service reserves. All costs cover mechanical enclosure and cooling, excluding electronics and battery cells. The original 3 kW build scope remains $160.76; spares $4.20 and warranty $3.60 make true cost $168.56 before approvals. Family savings are rollout estimates; Fusion edits only the linked real 3 kW assembly.
+`data/product-family.json` is a deterministic synthetic scenario, generated with `python3 scripts/generate_family.py`. It contains 3 products (annual volumes 2,000 / 6,000 / 4,000), 432 purchase lines across Texas, Mexico and Malaysia, four supplier records, shared-part BOMs and service reserves. All costs cover mechanical enclosure and cooling, excluding electronics and battery cells. The original 3 kW build scope remains $160.76; spares $4.20 and warranty $3.60 make true cost $168.56 before approvals. Family savings are rollout estimates; Fusion edits only the linked real 3 kW assembly.
 
 Cover / latch / fastener savings remain $14.40 / $9.00 / $0.60 per assembly. With 12,000 family builds these total $288,000 annually. The fan scenario adds `(28 − (16 × (1 + tariff/100) + freight) × 1.06) × 12000`: $66,336 via sea at 25% tariff, or $7,824 via air. Total waterfall: $354,336 sea / $295,824 air. Sea misses day-35 build; air arrives day 21. This is a scenario comparison, not a supplier quote or validated qualification.
 

@@ -57,7 +57,7 @@ def doc_info(doc, d):
         pass
     root = d.rootComponent
     extra = {}
-    for key in ['preview','preview_revision','export_path','fan_plan']:
+    for key in ['preview','preview_revision','export_path','fan_plan','stage','exploded','staged_mode','preview_annotations','collapse_verified']:
         a = root.attributes.itemByName(GROUP,key)
         extra[key] = a.value if a else None
     return {**extra, 'id':doc.creationId, 'name':doc.name, 'project':project,
@@ -131,7 +131,32 @@ def execute(command):
         landed = (16+16*tariff/100+freight)*1.06
         plan.update({'tariff':tariff,'landed':landed,'saving':28-landed})
         d.rootComponent.attributes.add(GROUP,'fan_plan',json.dumps(plan))
-    return apply_psu(d, action)
+    import staged_ops
+    importlib.reload(staged_ops)
+    if action == 'stage':
+        return staged_ops.show_stage(d, command.get('stage'))
+    if action == 'explode':
+        if not isinstance(command.get('explode'),bool):
+            raise ValueError('Choose Explode or Collapse.')
+        return staged_ops.explode(d,command['explode'])
+    if action == 'staged_mode':
+        if not isinstance(command.get('staged_mode'),bool):
+            raise ValueError('Choose a staged mode.')
+        staged_ops.collapse(d)
+        staged_ops.put(d,'staged_mode',command['staged_mode'])
+        import psu_ops
+        psu_ops.prepare(d)
+        return 'Staged build enabled.' if command['staged_mode'] else 'Legacy review enabled.'
+    if action in ('vent','latch','source','fan') and staged_ops.enabled(d):
+        from stage_rules import unlocked
+        if action not in unlocked(staged_ops.current(d)):
+            raise ValueError('Add this component with Next stage before approving it.')
+    if action in ('vent','latch','source','fan','undo','reset','export'):
+        staged_ops.collapse(d)
+    message = apply_psu(d, action)
+    if action == 'reset' and staged_ops.enabled(d):
+        staged_ops.show_stage(d,1)
+    return message
 
 
 def apply_psu(d, action):

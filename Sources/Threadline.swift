@@ -13,7 +13,7 @@ struct Opportunity: Identifiable {
  let id: String; let title: String; let category: String; let part: String; let saving: Double; let before: String; let after: String; let reason: String; let source: String; let caution: String
 }
 let opportunities = [
- Opportunity(id:"vent",title:"Reuse the existing vented cover (FAB-PSU-CVR-V12)",category:"MANUFACTURING REUSE",part:"FB_V3_PSU_COVER_ → FAB-PSU-CVR-V12",saving:14.4,before:"Bespoke cover · $54.00",after:"12-slot high-flow grille · $39.60",reason:"Replace the closed cover panel with a broad 12-slot ventilation grille. Approval cuts large openings across two-thirds of the real PSU cover and exports the revised STEP.",source:"PIR-1042 · Cover tooling\n1 × ($54.00 − $39.60) = $14.40 / PSU",caution:"Engineering review required · Airflow, EMI, electrical clearance and enclosure protection must be validated before release."),
+ Opportunity(id:"vent",title:"Open up the high-flow grille",category:"MANUFACTURING REUSE",part:"FB_V3_PSU_COVER_ → FAB-PSU-CVR-V12",saving:14.4,before:"Bespoke cover · $54.00",after:"12-slot high-flow grille · $39.60",reason:"Replace the closed cover panel with a broad 12-slot ventilation grille. Approval cuts large openings across two-thirds of the real PSU cover and exports the revised STEP.",source:"PIR-1042 · Cover tooling\n1 × ($54.00 − $39.60) = $14.40 / PSU",caution:"Engineering review required · Airflow, EMI, electrical clearance and enclosure protection must be validated before release."),
  Opportunity(id:"latch",title:"Standardize the latch access hole",category:"PART CONSOLIDATION",part:"FB_V3_PSU_LATCH_ → FAB-PSU-LATCH-D4",saving:9,before:"Custom latch · $17.00",after:"Standard 4 mm bore · $8.00",reason:"Bring the existing latch onto the portfolio's access-hole standard. Approval bores a 4 mm hole through the real latch solid; the surrounding assembly is retained.",source:"MAP-008 · Latch family M-2042\n1 × ($17.00 − $8.00) = $9.00 / PSU",caution:"Engineering review required · Check latch retention, fatigue and tool access before release."),
  Opportunity(id:"source",title:"Consolidate the M3×9 fasteners",category:"PRICE HARMONIZATION",part:"90236A120 M3×9 · 2 CAD instances",saving:0.6,before:"Spot buy · $0.48 each",after:"Portfolio contract · $0.18 each",reason:"The imported assembly contains two M3×9 Torx fasteners. Map both occurrences to the existing contract part in the PSU BOM. This sourcing change preserves their geometry.",source:"INV-2208 · Material M-4010\n2 × ($0.48 − $0.18) = $0.60 / PSU",caution:"Procurement review required · Confirm fastener grade, coating and contract eligibility before release."),
  Opportunity(id:"fan",title:"Re-source the 80 mm fan",category:"RE-SOURCING",part:"FAN-80-48V-DOM → FAN-80-48V-INT",saving:5.528,before:"Domestic fan · $28.00",after:"Overseas fan · $16.00 quoted",reason:"Compare the current domestic fan against an overseas alternative. Include tariff, freight and expected defect cost, then check arrival against the next build.",source:"RFQ-8048 · Cooling family",caution:"Sourcing approval records a purchasing decision; fan geometry is unchanged. Qualification and reliability review remain required.")
@@ -30,6 +30,10 @@ struct FusionDocument: Decodable, Identifiable {
  let preview_revision: String?
  let export_path: String?
  let fan_plan:String?
+ let stage:String?
+ let exploded:String?
+ let staged_mode:String?
+ let preview_annotations:String?
 }
 struct FusionState: Decodable {
  let version: Int
@@ -48,7 +52,18 @@ struct BOMSnapshot: Decodable {
  let document_id: String
  let rows: [BOMRow]
 }
+struct PreviewAnnotation:Decodable,Identifiable { let id:String;let name:String;let saving:String;let x:Double;let y:Double }
 final class Model: ObservableObject {
+ @Published var currentStage=1
+ @Published var isExploded=false
+ @Published var annotations:[PreviewAnnotation]=[]
+ @Published var stagedFlow = ProcessInfo.processInfo.environment["FABIQ_LEGACY_VIEW"] != "1"
+ var available:[Opportunity] { stagedFlow ? opportunities.filter { o in family.stages.filter { $0.id<=currentStage }.flatMap(\.opportunityIds).contains(o.id) }:opportunities }
+ var stageTitle:String { family.stages.first { $0.id==currentStage }?.title ?? "Enclosure" }
+ func nextStage() { if currentStage<5 { send("stage") } }
+ func toggleExplode() { send("explode") }
+ func setStagedFlow(_ on:Bool) { stagedFlow=on;send("staged_mode") }
+
  @Published var selected = "vent"
  @Published var tab = "Opportunities"
  @Published var why = false
@@ -101,7 +116,9 @@ final class Model: ObservableObject {
  func poll() {
   let previousActive = activeID
   if let data = try? Data(contentsOf:bridgeDir.appendingPathComponent("fusion-state.json")), let state = try? JSONDecoder().decode(FusionState.self,from:data) {
-   connected = state.version >= 2 && Date().timeIntervalSince1970-state.time < 12
+   var heartbeat=state.time
+   if let beat=try? Data(contentsOf:bridgeDir.appendingPathComponent("heartbeat.json")),let value=try? JSONSerialization.jsonObject(with:beat) as? [String:Any],let time=value["time"] as? Double { heartbeat=max(heartbeat,time) }
+   connected = state.version >= 2 && Date().timeIntervalSince1970-heartbeat < 12
    documents = state.documents
    linkedID = state.linked_id ?? ""
    activeID = state.active_id ?? ""
@@ -113,6 +130,16 @@ final class Model: ObservableObject {
     if linkedID != active.id { send("link") }
    }
    if let doc = currentDocument {
+    if let mode=doc.staged_mode { stagedFlow = mode == "true" }
+    let stage=Int(doc.stage ?? "") ?? 1
+    if stage != currentStage {
+     currentStage=stage
+     if let action=family.stages.first(where: { $0.id==stage })?.opportunityIds.first { selected=action }
+    }
+    UserDefaults.standard.set(stage,forKey:"fabiq.stage."+doc.id)
+    isExploded = doc.exploded == "true"
+    if let raw=doc.preview_annotations,let data=raw.data(using:.utf8),let labels=try? JSONDecoder().decode([PreviewAnnotation].self,from:data) { annotations=labels } else { annotations=[] }
+
     if doc.applied.contains("fan"), let raw=doc.fan_plan, let data=raw.data(using:.utf8), let plan=try? JSONSerialization.jsonObject(with:data) as? [String:Any] { fan=FanScenario(air:plan["air"] as? Bool ?? false,tariff:plan["tariff"] as? Double ?? 25) }
     states = Dictionary(uniqueKeysWithValues:doc.applied.map { ($0,"Applied in Fusion") })
     exportPath = doc.export_path ?? ""
@@ -138,14 +165,32 @@ final class Model: ObservableObject {
  }
  func send(_ action: String) {
   guard !busy else { return }
-  if ["vent","latch","source","fan","reset","undo","export","focus"].contains(action) && !canApply { message="Link a supported PSU document before applying a change."; return }
+  if ["vent","latch","source","fan","reset","undo","export","focus","stage","explode","staged_mode"].contains(action) && !canApply { message="Link a supported PSU document before applying a change."; return }
   let id=UUID().uuidString
   do {
-   let data=try JSONSerialization.data(withJSONObject:["id":id,"action":action,"document_id":documentID,"fan_plan":["air":fan.air,"tariff":fan.tariff,"landed":fan.landed,"saving":fan.saving]])
+   let data=try JSONSerialization.data(withJSONObject:["id":id,"action":action,"document_id":documentID,"stage":min(5,currentStage+1),"explode":!isExploded,"staged_mode":stagedFlow,"fan_plan":["air":fan.air,"tariff":fan.tariff,"landed":fan.landed,"saving":fan.saving]])
    try data.write(to:bridgeDir.appendingPathComponent("command.json"),options:.atomic)
    pending=(id,action,documentID); busy=true
    message = action == "link" ? "Linking your Fusion design…":"Applying your change in Fusion. You can continue reviewing the portfolio."
   } catch { message=error.localizedDescription }
+ }
+ func analyze() {
+  guard !thinking else { return }
+  thinking=true
+  let action=selected
+  DispatchQueue.global(qos:.userInitiated).async {
+   do {
+    let config=try JSONSerialization.jsonObject(with:Data(contentsOf:bridgeDir.appendingPathComponent("config.json"))) as! [String:Any]
+    let project=config["project"] as! String
+    let process=Process();process.executableURL=URL(fileURLWithPath:"/usr/bin/env");process.arguments=["python3",project+"/scripts/codex_suggest.py",action]
+    let output=Pipe();let errors=Pipe();process.standardOutput=output;process.standardError=errors
+    try process.run()
+    let data=output.fileHandleForReading.readDataToEndOfFile();process.waitUntilExit()
+    guard process.terminationStatus==0 else { throw NSError(domain:"fabiq",code:1,userInfo:[NSLocalizedDescriptionKey:String(data:errors.fileHandleForReading.readDataToEndOfFile(),encoding:.utf8) ?? "Check Codex login."]) }
+    let result=try JSONSerialization.jsonObject(with:data) as! [String:Any]
+    DispatchQueue.main.async { self.thinking=false;self.aiNotes[action]=(result["recommendation"] as? String ?? "")+"\n"+(result["engineering_review"] as? String ?? "");self.message="Analysis complete. Engineering approval remains required." }
+   } catch { DispatchQueue.main.async { self.thinking=false;self.message=error.localizedDescription } }
+  }
  }
  func approve() { send(selected) }
  func reset() { send("reset") }

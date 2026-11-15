@@ -4,10 +4,12 @@ struct FamilyData: Decodable {
  struct Plant: Decodable { let id:String; let name:String }
  struct Supplier: Decodable { let id:String; let name:String; let region:String }
  struct Part: Decodable, Identifiable { let id:String; let number:String; let name:String; let price:Double; let proposed:Double; let mass:Double; let lead:Int; let approved:[String]; let confidence:Int }
- struct Product: Decodable, Identifiable { let id:String; let name:String; let volume:Int; let other_build:Double; let spares:Double; let warranty:Double; let bom:[BOM]; var build:Double { other_build+54+17+0.96+28 }; var trueCost:Double { build+spares+warranty } }
+ struct Product: Decodable, Identifiable { let id:String; let name:String; let location:String; let volume:Int; let other_build:Double; let spares:Double; let warranty:Double; let bom:[BOM]; var build:Double { other_build+54+17+0.96+28 }; var trueCost:Double { build+spares+warranty } }
  struct BOM: Decodable { let part:String; let quantity:Int; let description:String?; let unit_cost:Double? }
  struct Purchase: Decodable { let po:String; let date:String; let product:String; let part:String; let plant:String; let supplier:String; let quantity:Int; let unit_price:Double }
  struct Service: Decodable { let product:String; let part:String; let spare_units:Int; let warranty_claims:Int; let spares_cost_per_assembly:Double; let warranty_cost_per_assembly:Double }
+ struct Stage:Decodable,Identifiable { let id:Int;let title:String;let componentNames:[String];let opportunityIds:[String] }
+ let stages:[Stage]
  let period:String; let scope:String; let plants:[Plant]; let suppliers:[Supplier]; let parts:[Part]; let products:[Product]; let purchases:[Purchase]; let service:[Service]
  static let shared:FamilyData = {
   let url=Bundle.main.url(forResource:"product-family",withExtension:"json") ?? URL(fileURLWithPath:FileManager.default.currentDirectoryPath).appendingPathComponent("data/product-family.json")

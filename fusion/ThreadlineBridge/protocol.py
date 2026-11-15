@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 ROOT = Path.home() / 'Library/Application Support/Threadline'
-ACTIONS = {'link', 'inspect', 'activate', 'import_psu', 'vent', 'latch', 'source', 'fan', 'reset', 'undo', 'export', 'focus'}
+ACTIONS = {'link', 'inspect', 'activate', 'import_psu', 'vent', 'latch', 'source', 'fan', 'reset', 'undo', 'stage', 'explode', 'staged_mode', 'export', 'focus'}
 
 def validate(command):
     if not isinstance(command, dict):

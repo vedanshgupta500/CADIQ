@@ -23,3 +23,5 @@ recordings/*.mp4
 recordings/*.png
 !recordings/fabiq-demo-60s.mp4
 !recordings/fabiq-demo-60s-poster.png
+!recordings/fabiq-demo-v2-60s.mp4
+!recordings/fabiq-demo-v2-poster.png

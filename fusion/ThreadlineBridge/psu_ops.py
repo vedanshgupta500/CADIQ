@@ -78,8 +78,14 @@ def prepare(d):
                 b.isLightBulbOn = b.isSolid
             except Exception:
                 pass
-    for s in d.rootComponent.sketches:
-        s.isVisible = False
+    for c in [d.rootComponent]+list(components(d)):
+        for b in c.bRepBodies:b.isLightBulbOn=b.isSolid
+        for s in c.sketches:s.isVisible=False
+        for collection in [c.constructionAxes,c.constructionPlanes,c.constructionPoints]:
+            for item in collection:item.isLightBulbOn=False
+    import staged_ops
+    if staged_ops.enabled(d):
+        staged_ops.visibility(d,staged_ops.current(d))
     camera = adsk.core.Application.get().activeViewport.camera
     camera.eye = adsk.core.Point3D.create(70,55,60)
     camera.target = adsk.core.Point3D.create(0,2,0)
@@ -87,6 +93,7 @@ def prepare(d):
     camera.isFitView = True
     camera.isSmoothTransition = False
     adsk.core.Application.get().activeViewport.camera = camera
+    __import__("adsk").doEvents()
     capture(d)
 
 
@@ -108,8 +115,13 @@ def export_step(d, baseline=False):
     if baseline and path.exists():
         return str(path)
     options = d.exportManager.createSTEPExportOptions(str(path))
-    if not d.exportManager.execute(options) or not path.exists() or path.stat().st_size < 100:
-        raise RuntimeError('Fusion STEP export failed')
+    visibility=[(o,o.isLightBulbOn) for o in d.rootComponent.allOccurrences]
+    try:
+        for o,_ in visibility:o.isLightBulbOn=True
+        if not d.exportManager.execute(options) or not path.exists() or path.stat().st_size < 100:
+            raise RuntimeError('Fusion STEP export failed')
+    finally:
+        for o,visible in visibility:o.isLightBulbOn=visible
     if not baseline:
         d.rootComponent.attributes.add(GROUP, 'export_path', str(path))
     return str(path)
