@@ -1,4 +1,4 @@
-# fabiq
+# CADIQ
 
 Native macOS companion for reviewing BOM-to-spend opportunities and applying approved changes to a real Open Compute Project PSU STEP assembly in Autodesk Fusion.
 
@@ -14,7 +14,7 @@ The default workflow builds the real 3 kW PSU in five stages: enclosure, top cov
 
 Each recommendation names the earlier 5.5 kW PSU (Mexico, 6,000/year) and BBU (Malaysia, 4,000/year) BOM matches. The new 3 kW PSU is assigned to Texas (2,000/year). Prices and savings remain synthetic and are labeled in the interface. The real STEP contains two mapped M3×9 fasteners; the staged build does not fabricate six screws. Fan options retain the arithmetic-consistent landed costs of $22.472 sea and $27.348 air at 25% tariff, for total annual opportunities of $354,336 and $295,824 respectively.
 
-**Preview → Explode** opens an interactive SceneKit assembly inside fabiq using read-only tessellations of the linked Fusion solids. Choose an approved component and a Violet, Cyan or Amber highlight; only that core component changes color. **Clear highlight**, **Collapse**, or leaving Preview restores the neutral presentation. These temporary controls send no Fusion command and never change CAD materials, geometry, or assembly positions. Drag to orbit, scroll to zoom, or use **Reset view**. Use **Use active** after installing the updated bridge to load the linked geometry initially. Stage and approval state remain attached to the Fusion document; the local Preview presentation is temporary.
+**Preview → Explode** opens an interactive SceneKit assembly inside CADIQ using read-only tessellations of the linked Fusion solids. Choose an approved component and a Violet, Cyan or Amber highlight; only that core component changes color. **Clear highlight**, **Collapse**, or leaving Preview restores the neutral presentation. These temporary controls send no Fusion command and never change CAD materials, geometry, or assembly positions. Drag to orbit, scroll to zoom, or use **Reset view**. Use **Use active** after installing the updated bridge to load the linked geometry initially. Stage and approval state remain attached to the Fusion document; the local Preview presentation is temporary.
 
 **Reset changes** removes approved cuts and sourcing attributes and returns to Stage 1. Latch approval also frames the actual service bore in Fusion for inspection.
 
@@ -39,7 +39,7 @@ These are actual changes to imported OCP solids, rather than the earlier simplif
 | Fastener contract | Both real M3×9 occurrences mapped to a contract part identity; supplier attributes updated; geometry retained | `FST-M3-9-CONTRACT` | $0.60 |
 | Fan sourcing | Stores the selected freight/tariff sourcing plan on the linked design; fan geometry is unchanged | Purchasing plan | $5.528 sea / $0.652 air |
 
-Each geometric edit checks that the target remains a positive-volume solid and that its volume decreases. Features and sketches are tagged for reset. STEP export failure triggers rollback of that operation. **Reset changes** removes fabiq's tagged cuts and restores original part numbers and sourcing attributes; it does not reconstruct a fake assembly.
+Each geometric edit checks that the target remains a positive-volume solid and that its volume decreases. Features and sketches are tagged for reset. STEP export failure triggers rollback of that operation. **Reset changes** removes CADIQ's tagged cuts and restores original part numbers and sourcing attributes; it does not reconstruct a fake assembly.
 
 The app's CAD image is rendered by Fusion from the linked model and refreshed on link, focus and approval. **Show in Fusion / Inspect in Fusion** activates and frames that document. The bridge reads actual CAD part identities and quantities (72 component instances in the reference assembly, including two M3×9 screws); the BOM tab presents the product-family purchasing scenario described below.
 
@@ -47,17 +47,17 @@ The app's CAD image is rendered by Fusion from the linked model and refreshed on
 
 Before the first change the bridge exports `exports/<document-id>/PSU-original-baseline.step`. Each successful approval then writes `exports/<document-id>/PSU-fabiq-reviewed.step` from the modified Fusion assembly. Use **Reveal STEP** to locate it, or **CAD workspace → Export reviewed STEP** to export again.
 
-The downloaded source STEP and archive are preserved. The imported document itself is edited; the reviewed STEP is a new output file. Save the Fusion document manually if you want to preserve feature history and fabiq approval attributes across Fusion sessions. STEP preserves the resulting geometry but not Fusion's full feature history or app metadata.
+The downloaded source STEP and archive are preserved. The imported document itself is edited; the reviewed STEP is a new output file. Save the Fusion document manually if you want to preserve feature history and CADIQ approval attributes across Fusion sessions. STEP preserves the resulting geometry but not Fusion's full feature history or app metadata.
 
 Geometry verification records are written next to the reviewed STEP as `verification-vent.json` and `verification-latch.json`.
 
 ## Recorded demo (60 seconds)
 
-[Watch the current 60-second workflow film](recordings/fabiq-workflow-60s.mp4): fabiq and Autodesk Fusion stay side by side throughout. Actual user actions show linking, BOM evidence, AI explanation, cover approval, Undo and repeat approval, latch inspection, contract pricing, fan freight choices, BOM/spend, Portfolio, Activity, and the app-only exploded Preview with temporary highlight colors. Cursor cues and mouse-click sounds are synchronized to the interaction timeline. The upbeat 120 BPM music and white/purple design language are retained. [Production and verification notes](recordings/fabiq-product-film-notes.md). `fabiq-product-film-60s.mp4` is an identical canonical copy.
+[Watch the current 60-second workflow film](recordings/fabiq-workflow-60s.mp4): CADIQ and Autodesk Fusion stay side by side throughout. Actual user actions show linking, BOM evidence, AI explanation, cover approval, Undo and repeat approval, latch inspection, contract pricing, fan freight choices, BOM/spend, Portfolio, Activity, and the app-only exploded Preview with temporary highlight colors. Cursor cues and mouse-click sounds are synchronized to the interaction timeline. The upbeat 120 BPM music and white/purple design language are retained. [Production and verification notes](recordings/fabiq-product-film-notes.md). `fabiq-product-film-60s.mp4` is an identical canonical copy.
 
-The earlier [editable Blender hardware animation](recordings/fabiq-hardware-animation.blend) remains available as a separate hardware asset. The current workflow film uses the native fabiq and Fusion windows.
+The earlier [editable Blender hardware animation](recordings/fabiq-hardware-animation.blend) remains available as a separate hardware asset. The current workflow film uses the native CADIQ and Fusion windows.
 
-[Watch the 60-second demo](recordings/fabiq-demo-60s.mp4) — 1080p, with Fusion and fabiq side by side for the entire 60 seconds, captions and original instrumental music only. No microphone audio, original screen audio, or narration is included. The staged walkthrough shows the enclosure, cover, latch, fasteners, fan choice, exploded Preview and final $295,824 annual savings.
+[Watch the 60-second demo](recordings/fabiq-demo-60s.mp4) — 1080p, with Fusion and CADIQ side by side for the entire 60 seconds, captions and original instrumental music only. No microphone audio, original screen audio, or narration is included. The staged walkthrough shows the enclosure, cover, latch, fasteners, fan choice, exploded Preview and final $295,824 annual savings.
 
 Sequence: family purchasing evidence → cover review → real 12-slot CAD cut and STEP export → $172,800 family saving → fan sea/air and tariff sensitivity → Portfolio. Cover volume changes from 55.9375 to 44.7862 cm³; Undo restores the original volume exactly.
 
